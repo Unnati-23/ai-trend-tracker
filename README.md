@@ -40,7 +40,7 @@ This is a pure-instructions skill — no build step, no dependencies, no executa
 
 **Claude Code (personal skills):**
 ```bash
-git clone https://github.com/<your-username>/ai-trend-tracker.git
+git clone https://github.com/Unnati-23/ai-trend-tracker.git
 # then make it discoverable as a personal skill, e.g.:
 mkdir -p ~/.claude/skills
 ln -s "$(pwd)/ai-trend-tracker" ~/.claude/skills/ai-trend-tracker
