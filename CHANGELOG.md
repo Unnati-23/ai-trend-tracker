@@ -6,6 +6,18 @@ behavior fixes, new features) be traced without diffing the whole repo from memo
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.2.0] — 2026-07-13
+
+### Added
+- **Slash command** `/ai-trend-tracker` (`plugins/ai-trend-tracker/commands/ai-trend-tracker.md`)
+  to invoke the skill explicitly with a question, in addition to its automatic
+  activation. Markdown only — no code. Component inventory is now Skills (1) +
+  Commands (1); still no hooks/agents/MCP servers.
+
+### Changed
+- README: documented both invocation paths (auto-trigger + `/ai-trend-tracker`),
+  updated the trust note to "skill + one command", version badge → 1.2.0.
+
 ## [1.1.0] — 2026-07-13
 
 ### Added

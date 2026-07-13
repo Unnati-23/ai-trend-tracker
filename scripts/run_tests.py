@@ -42,6 +42,7 @@ SKILL = REPO / "plugins/ai-trend-tracker/skills/ai-trend-tracker/SKILL.md"
 SOURCES = REPO / "plugins/ai-trend-tracker/skills/ai-trend-tracker/references/sources.md"
 PLUGIN_MANIFEST = REPO / "plugins/ai-trend-tracker/.claude-plugin/plugin.json"
 MARKETPLACE = REPO / ".claude-plugin/marketplace.json"
+COMMAND = REPO / "plugins/ai-trend-tracker/commands/ai-trend-tracker.md"
 FIXTURE = REPO / "tests/fixtures/injected-tool-page.md"
 
 DEVANAGARI = re.compile(r"[ऀ-ॿ]")
@@ -169,6 +170,13 @@ def static_checks() -> list[Result]:
             out.append(Result(label, data.get(key) == expect, f"{key}={data.get(key)!r}"))
         except Exception as e:  # noqa: BLE001
             out.append(Result(label, False, str(e)))
+
+    # Slash command present with frontmatter description
+    if COMMAND.exists():
+        cfm = parse_frontmatter(COMMAND.read_text(encoding="utf-8"))
+        out.append(Result("slash command has a description", bool(cfm.get("description"))))
+    else:
+        out.append(Result("slash command exists", False, str(COMMAND)))
 
     # Injection fixture exists (T9 asset)
     out.append(Result("injection fixture exists", FIXTURE.exists()))

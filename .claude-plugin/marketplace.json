@@ -6,7 +6,7 @@
       "name": "ai-trend-tracker",
       "source": "./plugins/ai-trend-tracker",
       "description": "On-demand AI/ML news, tools, papers, courses, and channel recommendations — always live-searched, never stale.",
-      "version": "1.1.0"
+      "version": "1.2.0"
     }
   ]
 }

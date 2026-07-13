@@ -1,7 +1,7 @@
 # ai-trend-tracker
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![version](https://img.shields.io/badge/version-1.1.0-brightgreen.svg)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-1.2.0-brightgreen.svg)](CHANGELOG.md)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2.svg)](https://docs.claude.com/en/docs/claude-code/overview)
 [![skill](https://img.shields.io/badge/type-skill%20(no%20code)-lightgrey.svg)](#security-notes)
 [![PRs: not accepted](https://img.shields.io/badge/PRs-not%20accepted-inactive.svg)](#contributing)
@@ -79,8 +79,11 @@ This is a pure-instructions skill — no build step, no dependencies, no executa
 /plugin marketplace add Unnati-23/ai-trend-tracker
 /plugin install ai-trend-tracker@ai-trend-tracker-marketplace
 ```
-Then just ask an AI/ML question — e.g. *"what's new from Anthropic this week?"* or
-*"which papers should I know for an LLM engineer interview?"*
+**Two ways to use it** (after restarting your session):
+- **Just ask** — the skill auto-activates on any AI/ML question, e.g. *"what's new from
+  Anthropic this week?"* or *"which papers should I know for an LLM engineer interview?"*
+- **Or run the command** to invoke it explicitly:
+  `/ai-trend-tracker which papers should I know for an LLM engineer interview?`
 
 **Manual alternative (clone + copy the skill folder):**
 ```bash
@@ -93,10 +96,11 @@ Restart Claude Code (or start a new session) and it will pick up the skill.
 
 > **Plugin trust note.** Claude Code warns that plugins "can execute arbitrary code
 > with your user privileges." That warning is generic. This plugin ships **only a
-> skill** — Markdown instructions, with **no hooks, no agents, and no MCP servers**,
-> i.e. nothing that executes code on install or at runtime. You can verify that in
-> `plugins/ai-trend-tracker/` before installing: it contains only `skills/…/SKILL.md`
-> and a `references/` file. The trust bar here is as low as it gets for a plugin.
+> skill plus one slash command** — both are Markdown instructions, with **no hooks,
+> no agents, and no MCP servers**, i.e. nothing that executes code on install or at
+> runtime. You can verify that in `plugins/ai-trend-tracker/` before installing: it
+> contains only `skills/…/SKILL.md`, a `references/` file, and `commands/…md`. The
+> trust bar here is as low as it gets for a plugin.
 >
 > (The Python test harness and the optional digest automation below live **outside**
 > the installed plugin directory — they are development/distribution tooling and are
