@@ -11,7 +11,6 @@ description: >-
   learn a trending topic. It runs only when asked — never on a schedule, never
   unprompted. Do NOT use for general coding help, non-AI topics, or everyday
   questions (recipes, weather, chit-chat) — stay silent then.
-license: MIT
 ---
 
 # ai-trend-tracker
