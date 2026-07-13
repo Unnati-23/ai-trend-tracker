@@ -6,7 +6,33 @@ behavior fixes, new features) be traced without diffing the whole repo from memo
 
 Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 
-## [Unreleased]
+## [1.1.0] — 2026-07-13
+
+### Added
+- **Plugin packaging (spec §9).** Restructured for one-line install: added
+  `.claude-plugin/marketplace.json` and `plugins/ai-trend-tracker/.claude-plugin/plugin.json`,
+  and moved the skill to `plugins/ai-trend-tracker/skills/ai-trend-tracker/` (via
+  `git mv`, history preserved). Installs now with
+  `/plugin marketplace add Unnati-23/ai-trend-tracker` then
+  `/plugin install ai-trend-tracker@ai-trend-tracker-marketplace`.
+- **Python test harness (spec §5.6):** `scripts/run_tests.py` (standard library only).
+  Free deterministic static checks by default; opt-in `--runner claude` drives the
+  behavioral cases with heuristic graders and repeat-run consistency checks.
+- **Opt-in daily digest (spec §8):** `.github/workflows/daily-digest.yml` +
+  `digest/config.example.env`. Headless run delivers a prioritised digest to email or
+  Telegram on a schedule the installer sets. Fully off by default; billed to the
+  installer's own API key with a `--max-budget-usd` cap; loud cost warning in README.
+
+### Changed
+- README: new plugin-install instructions, plugin-trust note, the §8 opt-in section,
+  a dev-tooling note; non-goals clarified so "core never sends" is not contradicted by
+  the opt-in automation. Version bumped to 1.1.0.
+
+### Migration note
+- The manual install path changed: the skill now lives under
+  `plugins/ai-trend-tracker/skills/ai-trend-tracker/` rather than the repo root.
+
+## [1.0.0] — 2026-07-13
 
 ### Added
 - Initial skill: `SKILL.md` (core behavior, content-category playbooks, quality &

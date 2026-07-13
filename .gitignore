@@ -1,6 +1,13 @@
 # The optional local knowledge journal is user-local and never committed
 .ai-trend-tracker/
 
+# Opt-in digest: the installer's own preferences + generated output (not committed)
+digest/config.env
+digest.txt
+
+# Test harness output (regenerated on each run)
+tests/harness-results.md
+
 # OS / editor cruft
 .DS_Store
 *.swp

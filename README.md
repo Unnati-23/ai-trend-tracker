@@ -38,29 +38,47 @@ external calls of its own. Zero cost when you're not using it.
 
 This is a pure-instructions skill — no build step, no dependencies, no executables.
 
-**Claude Code (personal skills):**
-```bash
-git clone https://github.com/Unnati-23/ai-trend-tracker.git
-# then make it discoverable as a personal skill, e.g.:
-mkdir -p ~/.claude/skills
-ln -s "$(pwd)/ai-trend-tracker" ~/.claude/skills/ai-trend-tracker
+**Recommended — one-line plugin install:**
 ```
-Restart Claude Code (or start a new session) and it will pick up the skill. Then
-just ask an AI/ML question — e.g. *"what's new from Anthropic this week?"* or
+/plugin marketplace add Unnati-23/ai-trend-tracker
+/plugin install ai-trend-tracker@ai-trend-tracker-marketplace
+```
+Then just ask an AI/ML question — e.g. *"what's new from Anthropic this week?"* or
 *"which papers should I know for an LLM engineer interview?"*
 
-> Exact skill-directory conventions can change between Claude Code versions; if the
-> symlink approach doesn't get picked up, copy the folder into your Claude Code
-> skills directory instead. Nothing here runs code, so either placement is safe.
+**Manual alternative (clone + copy the skill folder):**
+```bash
+git clone https://github.com/Unnati-23/ai-trend-tracker.git
+mkdir -p ~/.claude/skills
+cp -r ai-trend-tracker/plugins/ai-trend-tracker/skills/ai-trend-tracker \
+      ~/.claude/skills/ai-trend-tracker
+```
+Restart Claude Code (or start a new session) and it will pick up the skill.
+
+> **Plugin trust note.** Claude Code warns that plugins "can execute arbitrary code
+> with your user privileges." That warning is generic. This plugin ships **only a
+> skill** — Markdown instructions, with **no hooks, no agents, and no MCP servers**,
+> i.e. nothing that executes code on install or at runtime. You can verify that in
+> `plugins/ai-trend-tracker/` before installing: it contains only `skills/…/SKILL.md`
+> and a `references/` file. The trust bar here is as low as it gets for a plugin.
+>
+> (The Python test harness and the optional digest automation below live **outside**
+> the installed plugin directory — they are development/distribution tooling and are
+> never copied into your Claude Code.)
 
 ---
 
 ## What it does NOT do (non-goals)
 
-> Stated verbatim so scope is unambiguous:
+> Stated verbatim so scope is unambiguous. **These describe the core skill** — the
+> thing that gets installed into Claude Code. (The separate, opt-in digest automation
+> in [Optional: daily digest](#optional-daily-digest-delivery-email-or-telegram) is
+> the *only* exception, and it does nothing unless you deliberately set it up.)
 
-- Does **not** run on a schedule, send emails, post to Telegram/Slack/anywhere, or
-  contact any external service. It produces output only when a user directly asks.
+- The **core skill** does **not** run on a schedule, send emails, post to
+  Telegram/Slack/anywhere, or contact any external service. It produces output only
+  when a user directly asks. (Sending is possible **only** through the opt-in
+  automation you configure yourself — never by the installed skill.)
 - Does **not** guarantee zero hallucination — no system can. It minimizes it via
   mandatory search + citation + explicit "unverifiable" flagging.
 - **"Free certificate" ≠ accredited credential.** It's a legitimate learning
@@ -70,13 +88,58 @@ just ask an AI/ML question — e.g. *"what's new from Anthropic this week?"* or
 
 ---
 
+## Optional: daily digest delivery (email or Telegram)
+
+> **Fully opt-in and off by default.** If you never set this up, nothing runs, you are
+> never charged, and the core skill is completely unaffected — you don't even need to
+> know this exists.
+
+The repo includes a GitHub Actions workflow
+([`.github/workflows/daily-digest.yml`](.github/workflows/daily-digest.yml)) that can
+run the skill headlessly on a schedule *you* choose and deliver a short, prioritised
+digest of the day's most significant AI/ML developments to your **email** or
+**Telegram**.
+
+> ### ⚠️ This path costs money — read before enabling
+> Unlike the free on-demand skill, this workflow calls the Anthropic API on **your own
+> `ANTHROPIC_API_KEY`** every run, so **each run is billed to you**. A hard per-run cap
+> is enforced via `--max-budget-usd` (default **$0.50**; change the `MAX_BUDGET_USD`
+> repo variable). No enabling = no charges.
+
+**Setup (in your own fork):**
+1. Add repo **secrets** (Settings ▸ Secrets and variables ▸ Actions):
+   - `ANTHROPIC_API_KEY` (always), then **one** channel:
+   - **Telegram:** `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`
+   - **Email:** `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `DIGEST_EMAIL_TO`
+2. Set your one-time preferences: copy `digest/config.example.env` → `digest/config.env`
+   and edit `ROLE` / `INTERESTS`. (This file holds **no** credentials.)
+3. Pick your time: **uncomment the `schedule:` cron** in the workflow and set it (UTC).
+   Because this is a public repo, each installer schedules their own fork — there is no
+   central "set my time" control.
+4. Test it first: run the workflow manually from the **Actions** tab with **dry_run =
+   true** to see the digest in the log without sending.
+
+**What it sends:** only the day's *most significant* news/tool items (ranked, capped by
+`MAX_ITEMS`) — not papers, courses, or channel lists (those stay on-demand). If nothing
+significant happened, it says *"Quiet day — nothing major to report"* rather than
+manufacturing filler.
+
+**Security:** same principles as the core — no secrets in the repo (all via Actions
+secrets), least-privilege headless run (`--allowedTools WebSearch WebFetch Read`), and
+the skill's own prompt-injection resistance applies to whatever it fetches.
+
+---
+
 ## Security notes
 
 > Stated verbatim; this skill is designed to be safe to install from a stranger's repo:
 
 1. **Pure instructions, no bundled executable scripts** that run arbitrary code on
-   install. Any helper script added later must be read-only / non-destructive and
-   reviewed line-by-line before merging — never something you're expected to run blindly.
+   install. The installed plugin (`plugins/ai-trend-tracker/`) is Markdown only.
+   *(Two scripts exist in the repo but **outside** the installed plugin and are never
+   copied into Claude Code: the Python test harness `scripts/run_tests.py`, and the
+   opt-in digest workflow. Both are read-only / non-destructive, run only when you
+   choose, and are short enough to review line-by-line.)*
 2. **No secrets, API keys, tokens, or credentials anywhere in the repo**, including
    examples. This skill needs none; if a future version ever did, they'd belong in
    your own environment variables, never committed.
@@ -110,6 +173,19 @@ to check consistency. That process **substantially reduces** the risk of errors 
 does **not eliminate** it. Because the skill runs on an LLM rather than deterministic
 code, it cannot guarantee zero mistakes on every future run. Treat its output as a
 well-researched starting point, and verify anything you'll act on.
+
+The repo ships a repeatable test harness, `scripts/run_tests.py` (standard library
+only), so the eval loop can be re-run any time the skill or seed list changes:
+
+```bash
+python3 scripts/run_tests.py                  # free: deterministic static checks only
+python3 scripts/run_tests.py --runner claude  # also drives behavioral cases (uses API — may cost)
+```
+
+The static layer guards structural regressions (skill sections intact, seed list
+present, manifests valid, no secret leaked) at zero cost; the `--runner` layer exercises
+the live behavioral cases with heuristic graders and repeat-run consistency checks. It's
+development tooling — end users never need it for the skill to work.
 
 ---
 

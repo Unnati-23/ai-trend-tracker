@@ -1,0 +1,125 @@
+# =============================================================================
+# OPTIONAL — Daily AI/ML digest delivery  (spec section 8)
+#
+#  ⚠️  COST WARNING (read first):
+#  Unlike the core skill (free — it only runs when you type in Claude Code),
+#  THIS workflow calls the Anthropic API on YOUR OWN `ANTHROPIC_API_KEY` every
+#  time it runs, so each run costs you money. A hard per-run cap is enforced via
+#  `--max-budget-usd` below (default $0.50; change the MAX_BUDGET_USD repo
+#  variable). If you never enable this workflow, you are never charged and the
+#  core skill is completely unaffected.
+#
+#  This file does nothing until you (a) add the secrets below in your fork and
+#  (b) UNCOMMENT the `schedule:` trigger with YOUR chosen time. Until then it can
+#  only be run manually from the Actions tab.
+#
+#  Required repo SECRETS (Settings ▸ Secrets and variables ▸ Actions):
+#    ANTHROPIC_API_KEY            (always)
+#    Then pick ONE delivery channel:
+#      Telegram:  TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID
+#      Email:     SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, DIGEST_EMAIL_TO
+#  Optional repo VARIABLE:
+#    MAX_BUDGET_USD               (default 0.50)
+#
+#  One-time preferences (NOT secret): copy digest/config.example.env to
+#  digest/config.env in your fork and set ROLE / INTERESTS.
+# =============================================================================
+name: Daily AI/ML digest (opt-in)
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Generate and print the digest but do NOT send it"
+        type: boolean
+        default: false
+  # ▼▼▼ UNCOMMENT and set YOUR time (cron is UTC). Example: 13:00 UTC daily. ▼▼▼
+  # schedule:
+  #   - cron: "0 13 * * *"
+
+# Least privilege: this workflow only needs to read the repo.
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Generate digest
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MAX_BUDGET_USD: ${{ vars.MAX_BUDGET_USD || '0.50' }}
+        run: |
+          set -euo pipefail
+          # Load one-time preferences (fall back to the example if not created).
+          CONFIG="digest/config.env"; [ -f "$CONFIG" ] || CONFIG="digest/config.example.env"
+          # shellcheck disable=SC1090
+          set -a; . "$CONFIG"; set +a
+          TODAY="$(date -u +%Y-%m-%d)"
+
+          PROMPT="Produce today's (${TODAY}) AI/ML digest for a ${ROLE} interested in: ${INTERESTS}.
+          Surface only the day's MOST significant developments — ranked by real significance,
+          at most ${MAX_ITEMS} items — not an exhaustive dump. News and notable tool/model
+          launches only; do NOT include paper lists, course lists, or channel/newsletter
+          picks (those stay on-demand). For each item: one-line what-happened, a one-sentence
+          plain-English why-it-matters, an honest hype-vs-substance note, and a source link.
+          If practitioners are split, say so. If nothing significant happened today, reply with
+          a short 'Quiet day — nothing major to report' and stop; do NOT manufacture filler.
+          Keep the whole thing skimmable."
+
+          # The skill's own rules (search-first, cite, hype filter, injection resistance,
+          # anti-hallucination) are loaded as the system prompt so an unattended run behaves
+          # exactly like the interactive skill.
+          claude -p "$PROMPT" \
+            --append-system-prompt-file plugins/ai-trend-tracker/skills/ai-trend-tracker/SKILL.md \
+            --permission-mode bypassPermissions \
+            --allowedTools WebSearch WebFetch Read \
+            --max-budget-usd "$MAX_BUDGET_USD" \
+            --output-format text | tee digest.txt
+
+          echo "----- digest generated ($(wc -c < digest.txt) bytes) -----"
+
+      - name: Deliver via Telegram
+        if: ${{ github.event.inputs.dry_run != 'true' && env.TG_TOKEN != '' }}
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          set -euo pipefail
+          # Telegram caps messages at 4096 chars.
+          BODY="$(head -c 3900 digest.txt)"
+          curl -sS -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TG_CHAT}" \
+            --data-urlencode "text=${BODY}" >/dev/null
+          echo "Sent via Telegram."
+
+      - name: Deliver via Email
+        if: ${{ github.event.inputs.dry_run != 'true' && env.SMTP_USER != '' }}
+        env:
+          SMTP_USER: ${{ secrets.SMTP_USERNAME }}
+        # Pin this third-party action to a commit SHA in your fork if you want
+        # maximum supply-chain assurance; it is used only to send your own email.
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: ${{ secrets.SMTP_HOST }}
+          server_port: ${{ secrets.SMTP_PORT }}
+          username: ${{ secrets.SMTP_USERNAME }}
+          password: ${{ secrets.SMTP_PASSWORD }}
+          subject: "AI/ML digest"
+          to: ${{ secrets.DIGEST_EMAIL_TO }}
+          from: ai-trend-tracker <${{ secrets.SMTP_USERNAME }}>
+          body: file://digest.txt
