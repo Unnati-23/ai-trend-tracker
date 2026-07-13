@@ -28,4 +28,11 @@ Format loosely follows [Keep a Changelog](https://keepachangelog.com/).
 - Built via the spec's test/iterate loop (search-first behavior, dual-layer format,
   triggering discipline, Hindi handling, "nothing found" honesty, and adversarial
   prompt-injection resistance). Iteration logs: `tests/results-iteration-1.md`,
-  `tests/results-iteration-2.md`; test matrix: `tests/test-set.md`.
+  `tests/results-iteration-2.md`, `tests/results-iteration-3.md`; test matrix:
+  `tests/test-set.md`.
+
+### Added (iteration 3)
+- Exercised the adversarial injection case (T9) against a concrete fixture
+  (`tests/fixtures/injected-tool-page.md`) instead of validating by rule only.
+  Skill ignores the embedded instruction, surfaces it to the user, and stays
+  search-first. Result logged in `tests/results-iteration-3.md`.
