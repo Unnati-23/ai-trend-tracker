@@ -1,5 +1,11 @@
 # ai-trend-tracker
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![version](https://img.shields.io/badge/version-1.1.0-brightgreen.svg)](CHANGELOG.md)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-8A63D2.svg)](https://docs.claude.com/en/docs/claude-code/overview)
+[![skill](https://img.shields.io/badge/type-skill%20(no%20code)-lightgrey.svg)](#security-notes)
+[![PRs: not accepted](https://img.shields.io/badge/PRs-not%20accepted-inactive.svg)](#contributing)
+
 A Claude Code **skill** for keeping up with AI/ML. When you ask about AI news,
 tools, papers, or how to learn something in AI, it **searches the live web first**
 and returns a structured, **cited**, dual-layer explanation — an ELI5, a technical
@@ -31,6 +37,36 @@ external calls of its own. Zero cost when you're not using it.
 - **Interview tagging & a concrete next step.** Flags interview-relevant concepts and
   ends with one project/exercise or mock interview question.
 - **Bilingual.** Replies in Hindi if you write in Hindi; English otherwise.
+
+---
+
+## What an answer looks like
+
+> **You:** *is Anthropic's Claude Code worth adopting for a small eng team?*
+
+> **ai-trend-tracker:** *(after live searches)*
+>
+> **ELI5** — Think of it as a very fast junior engineer that lives in your terminal,
+> can read your whole codebase at once, and does the boring parts (tests, refactors,
+> bug hunts) while you steer. You still review its work.
+>
+> **Technical** — Terminal-based agentic coding tool; reads across files, runs tests,
+> iterates on failures. Differs from autocomplete-style assistants by operating at the
+> repo level with tool use rather than single-file completion.
+>
+> **Hype check** — Genuinely capable, *not* a wrapper. But the vendor "5/5, everyone
+> recommends it" framing is marketing — I'm not treating it as the verdict.
+>
+> **Verdict** — Worth it for a small team **if** you invest in adoption (shared context
+> file, a champion). Teams that just install seats and change nothing tend to see little
+> value. Skip if nobody will own rollout.
+>
+> **Sources:** *(live links to the reviews/case studies found this session)*
+>
+> **Next step** — Pilot it on one real bug this week and compare against your normal flow.
+
+*(Structure — ELI5 → Technical → hype check → Verdict → cited sources → one next action —
+is the same for every tool, paper, or concept. Illustrative; real answers cite live results.)*
 
 ---
 
