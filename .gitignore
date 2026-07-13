@@ -1,0 +1,7 @@
+# The optional local knowledge journal is user-local and never committed
+.ai-trend-tracker/
+
+# OS / editor cruft
+.DS_Store
+*.swp
+Thumbs.db

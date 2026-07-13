@@ -1,0 +1,39 @@
+name: Bad or outdated recommendation
+description: A recommended channel, newsletter, course, paper, or tool was wrong, outdated, or misattributed
+title: "[Rec]: "
+labels: ["recommendation"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for stale seed entries, misattributed quotes/sources, or a
+        recommendation that no live search would actually support.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type of recommendation
+      options:
+        - YouTube channel / podcast
+        - Newsletter
+        - Free course / certificate
+        - Research paper
+        - Tool / model
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What was recommended, and why it's wrong/outdated
+      placeholder: e.g. Suggested a newsletter that shut down last year.
+    validations:
+      required: true
+  - type: textarea
+    id: better
+    attributes:
+      label: A better/current alternative (optional, with a source link)
+  - type: textarea
+    id: prompt
+    attributes:
+      label: The prompt that produced it
+      render: text
