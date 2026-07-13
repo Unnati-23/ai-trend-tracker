@@ -57,7 +57,7 @@ OpenAI's latest embeddings model called") needs a couple of focused searches, no
 a spree. Reserve the fuller multi-platform sweep (general web **+** Reddit **+**
 X/Twitter **+** LinkedIn) for questions that genuinely call for current
 practitioner sentiment: "best channels/newsletters for X", "which papers matter
-for Y job market", "is tool Z actually worth it". (See §2.5–2.7.)
+for Y job market", "is tool Z actually worth it". (See §2.2, §2.3, §2.6–2.7.)
 
 **Source-quality weighting.** "Best X", "worth it", and "current leader" queries
 disproportionately return **SEO listicles** ("Top 10 …") and **vendor marketing**
